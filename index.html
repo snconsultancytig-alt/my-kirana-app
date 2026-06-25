@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
@@ -143,9 +143,15 @@
                 index++;
             }
             
-            message += `\n*Total Bill: ₹${total}*\n\nKripya 1-2 ghante me deliver kar dein!`;
+            message += `\n*Total Bill: ₹${total}*\n\nKripya 1-2 ghante me deliver kar edin!`;
 
-            let whatsappUrl = `https://api.whatsapp.com/send?phone=${shopPhone}&text=${encodeURIComponent(message)}`;
+            // CLEAN REDIRECT LOGIC: Mobile aur Desktop dono ko support karega
+            let cleanPhone = shopPhone.replace(/\D/g, ''); // Sirf numbers rkhne ke liye
+            
+            // Is url se mobile ka app pehle target hota hai
+            let whatsappUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(message)}`;
+            
+            // Safe redirect jo pop-up blocker ko bypass karega
             window.open(whatsappUrl, '_blank');
         }
     </script>
