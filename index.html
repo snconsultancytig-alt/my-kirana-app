@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Kirana Market</title>
+    <style>
+        /* CSS: App ka premium aur modern design */
+        :root { --primary-color: #2e7d32; --secondary-color: #f4f4f4; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background: var(--secondary-color); color: #333; }
+        .header-box { text-align: center; background: var(--primary-color); color: white; padding: 25px 15px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .header-box h1 { margin: 0; font-size: 24px; }
+        .header-box p { margin: 5px 0 0 0; font-size: 14px; opacity: 0.9; }
+        .container { padding: 15px; max-width: 600px; margin: 0 auto; }
+        .section-title { font-size: 18px; margin: 15px 0 10px 0; color: var(--primary-color); font-weight: bold; }
+        .product-card { background: white; padding: 15px; margin-bottom: 12px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .product-info strong { display: block; font-size: 16px; color: #222; }
+        .product-info span { color: #666; font-size: 14px; }
+        .qty-btn { background: var(--primary-color); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .cart-box { background: #fff; padding: 20px; margin-top: 25px; border-radius: 15px; border: 2px solid var(--primary-color); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .cart-box h3 { margin-top: 0; color: var(--primary-color); border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+        #cart-items { padding-left: 20px; margin: 10px 0; }
+        #cart-items li { margin-bottom: 8px; font-size: 15px; }
+        .total-row { font-size: 18px; display: flex; justify-content: space-between; margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ccc; }
+        .whatsapp-btn { background: #25D366; color: white; width: 100%; padding: 14px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 4px 8px rgba(37, 211, 102, 0.3); }
+        .error-msg { color: #d32f2f; text-align: center; margin-top: 50px; font-weight: bold; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="main-app" style="display:none;">
+        <div class="header-box">
+            <h1 id="shop-name">🏪 Kirana Store</h1>
+            <p>⚡ Direct Delivery (1-2 Ghante Me)</p>
+        </div>
+
+        <div class="container">
+            <div class="section-title">🛒 Saaman ki List</div>
+            
+            <div class="product-card">
+                <div class="product-info"><strong>Aashirvaad Aata (5kg)</strong><span>Price: ₹260</span></div>
+                <button class="qty-btn" onclick="addToCart('Aashirvaad Aata (5kg)', 260)">+ Add</button>
+            </div>
+
+            <div class="product-card">
+                <div class="product-info"><strong>Fortune Mustard Oil (1L)</strong><span>Price: ₹175</span></div>
+                <button class="qty-btn" onclick="addToCart('Fortune Mustard Oil (1L)', 175)">+ Add</button>
+            </div>
+
+            <div class="product-card">
+                <div class="product-info"><strong>Tata Salt (1kg)</strong><span>Price: ₹28</span></div>
+                <button class="qty-btn" onclick="addToCart('Tata Salt (1kg)', 28)">+ Add</button>
+            </div>
+
+            <div class="product-card">
+                <div class="product-info"><strong>Amul Butter (100g)</strong><span>Price: ₹56</span></div>
+                <button class="qty-btn" onclick="addToCart('Amul Butter (100g)', 56)">+ Add</button>
+            </div>
+
+            <div class="product-card">
+                <div class="product-info"><strong>Maggi Noodles (4-Pack)</strong><span>Price: ₹60</span></div>
+                <button class="qty-btn" onclick="addToCart('Maggi Noodles (4-Pack)', 60)">+ Add</button>
+            </div>
+
+            <div class="cart-box">
+                <h3>Aapka Cart</h3>
+                <ul id="cart-items">
+                    <p style="color: gray; margin: 0;" id="empty-cart-msg">Cart khali hai. Saaman jodein!</p>
+                </ul>
+                <div class="total-row">
+                    <span><strong>Total Bill:</strong></span>
+                    <span><strong>₹<span id="total-price">0</span></strong></span>
+                </div>
+                <button class="whatsapp-btn" onclick="sendOrder()">💬 WhatsApp Par Order Bhejein</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="error-content" class="error-msg">
+        ⚠️ Kripya sahi dukan ki link se open karein (Phone number missing hai).
+    </div>
+
+    <script>
+        // URL parameters check karne ka dimag
+        const urlParams = new URLSearchParams(window.location.search);
+        const shopPhone = urlParams.get('phone'); 
+        let shopName = urlParams.get('name');   
+
+        if (shopPhone) {
+            document.getElementById('error-content').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            if (shopName) {
+                // Underscore (_) ko space me badalne ke liye
+                document.getElementById('shop-name').textContent = "🏪 " + decodeURIComponent(shopName).replace(/_/g, ' ');
+            }
+        }
+
+        let cart = {};
+        let total = 0;
+
+        function addToCart(name, price) {
+            if (cart[name]) {
+                cart[name].qty += 1;
+            } else {
+                cart[name] = { price: price, qty: 1 };
+            }
+            total += price;
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            let cartList = document.getElementById('cart-items');
+            let totalSpan = document.getElementById('total-price');
+            let emptyMsg = document.getElementById('empty-cart-msg');
+            
+            cartList.innerHTML = '';
+            let itemsArray = Object.keys(cart);
+
+            if (itemsArray.length === 0) {
+                cartList.appendChild(emptyMsg);
+            } else {
+                itemsArray.forEach(itemName => {
+                    let li = document.createElement('li');
+                    li.innerHTML = `<b>${itemName}</b> x ${cart[itemName].qty} - ₹${cart[itemName].price * cart[itemName].qty}`;
+                    cartList.appendChild(li);
+                });
+            }
+            totalSpan.textContent = total;
+        }
+
+        function sendOrder() {
+            if(Object.keys(cart).length === 0) {
+                alert("Pehle cart me saaman jodein!");
+                return;
+            }
+            
+            let displayShopName = shopName ? shopName.replace(/_/g, ' ') : 'Dukan';
+            let message = `*Naya Order Aaya Hai (${displayShopName})* 🛒\n\n*Saaman ki list:*\n`;
+            
+            let index = 1;
+            for (let itemName in cart) {
+                message += `${index}. ${itemName} (Qty: ${cart[itemName].qty}) - ₹${cart[itemName].price * cart[itemName].qty}\n`;
+                index++;
+            }
+            
+            message += `\n*Total Bill: ₹${total}*\n\nKripya 1-2 ghante me deliver kar dein!`;
+
+            let whatsappUrl = `https://api.whatsapp.com/send?phone=${shopPhone}&text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
